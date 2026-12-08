@@ -13,15 +13,15 @@ Je hebt nodig: een domein in Plesk met de **Node.js**-extensie, en Node.js **20.
 ### 1. Database aanmaken
 
 1. Ga in Plesk naar **Websites & Domains → Databases → Add Database**.
-2. Kies een databasenaam, een gebruikersnaam en een wachtwoord. Schrijf ze op.
-3. Klik bij de nieuwe database op **phpMyAdmin**, ga naar **Importeren** en kies het bestand `schema.sql` uit deze repo. Dat maakt de tabel `scores` aan.
+2. Kies een databasenaam, een gebruikersnaam en een wachtwoord. Schrijf ze op **precies zoals Plesk ze toont**: Plesk zet er soms een voorvoegsel voor, zoals `klas1_`.
+3. Klik bij de nieuwe database op **phpMyAdmin** en open het tabblad **SQL**. Plak de inhoud van [`schema.sql`](schema.sql) erin en klik op **Starten**. Dat maakt de tabel `scores` aan.
 
 ### 2. Code op de server zetten
 
 Kies één van deze twee manieren:
 
 - **Met Git (aanbevolen):** ga naar **Git**, kies **Remote Git hosting** en vul de URL van deze repo in. Laat Plesk deployen naar `httpdocs`.
-- **Met de File Manager:** download deze repo als zip, upload die naar `httpdocs` en pak hem daar uit.
+- **Met de File Manager:** download deze repo als zip (**Code → Download ZIP**), upload die naar `httpdocs` en pak hem daar uit. De zip maakt een extra map `workshop-deployment-nextjs-main` aan: verplaats de inhoud daarvan naar `httpdocs`, zodat `server.js` direct in `httpdocs` staat.
 
 Upload nooit de mappen `node_modules` en `.next` of een `.env.local`-bestand.
 
@@ -49,10 +49,11 @@ Voeg onder **Custom environment variables** deze vijf variabelen toe, met de geg
 
 ### 4. Installeren, bouwen en starten
 
-1. Klik op **NPM install**.
-2. Klik op **Run script**, typ `build` en wacht tot het klaar is.
-3. Klik op **Enable Node.js**. Draait de app al, klik dan op **Restart App**.
-4. Open je domein. Onderaan moet een groen bolletje staan met **database verbonden**.
+1. Klik op **Enable Node.js** (als dat nog niet aan staat).
+2. Klik op **NPM install**.
+3. Klik op **Run script**, typ `build` en wacht tot het klaar is.
+4. Klik op **Restart App**.
+5. Open je domein. Onderaan moet een groen bolletje staan met **database verbonden**.
 
 ## Een nieuwe versie deployen
 
@@ -72,7 +73,9 @@ Heb je iets aan `package.json` toegevoegd, zoals een nieuwe dependency? Klik dan
 | --- | --- |
 | `database niet bereikbaar (ER_NO_SUCH_TABLE)` | `schema.sql` is niet geïmporteerd (stap 1). |
 | `database niet bereikbaar (ER_ACCESS_DENIED_ERROR)` | Gebruikersnaam of wachtwoord in de omgevingsvariabelen klopt niet. |
-| `database niet bereikbaar (ECONNREFUSED)` | `DB_HOST` of `DB_PORT` klopt niet, of de database draait niet. |
+| `database niet bereikbaar (ER_BAD_DB_ERROR)` | `DB_NAME` klopt niet. Let op het voorvoegsel dat Plesk toevoegt. |
+| `database niet bereikbaar (ER_DBACCESS_DENIED_ERROR)` | De gebruiker hoort niet bij deze database. Koppel hem in Plesk aan de database. |
+| `database niet bereikbaar (ECONNREFUSED)`, `ENOTFOUND` of `ETIMEDOUT` | `DB_HOST` of `DB_PORT` klopt niet, of de database draait niet. |
 | Foutpagina of de app start niet | De build is niet gedraaid, of de Node.js-versie is te oud. Kijk in de logs van het Node.js-scherm. |
 | Wijzigingen zijn niet zichtbaar | Na nieuwe code altijd opnieuw `build` en **Restart App**. |
 
@@ -82,6 +85,12 @@ Begin je met een nieuwe klas? Voer dan in phpMyAdmin dit uit:
 
 ```sql
 TRUNCATE scores;
+```
+
+Staat er een ongepaste bijnaam in de lijst? Verwijder alleen die:
+
+```sql
+DELETE FROM scores WHERE naam = 'bijnaam';
 ```
 
 ## Lokaal draaien

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MAX_MS, MAX_NAAM, MIN_MS } from '../lib/validatie.js';
 
 const MIN_WACHT = 1500;
@@ -46,8 +46,9 @@ export default function Spel() {
     return () => clearInterval(id);
   }, [haalScores]);
 
-  // De klok start pas als het groene vlak echt op het scherm staat
-  useEffect(() => {
+  // De klok start op het moment dat het vlak groen wordt.
+  // useLayoutEffect draait direct bij die wijziging, dus een tik kan er nooit tussen komen.
+  useLayoutEffect(() => {
     if (fase === 'nu') startRef.current = performance.now();
   }, [fase]);
 
@@ -79,12 +80,17 @@ export default function Spel() {
     tik();
   }
 
-  function onKeyDown(e) {
-    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+  // Spatiebalk werkt overal op de pagina, behalve als je in een veld typt of een andere knop bedient
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key !== ' ' || e.repeat) return;
+      if (e.target.closest?.('input, textarea, button:not(.veld)')) return;
       e.preventDefault();
       tik();
     }
-  }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fase]); // tik() hangt alleen af van de fase
 
   async function slaOp(e) {
     e.preventDefault();
@@ -126,7 +132,6 @@ export default function Spel() {
           className="veld"
           data-fase={fase}
           onPointerDown={onPointerDown}
-          onKeyDown={onKeyDown}
         >
           <VeldTekst fase={fase} tijd={tijd} />
         </button>
@@ -162,7 +167,7 @@ export default function Spel() {
               </form>
             )}
 
-            {opslaan.status === 'klaar' && <p className="uitleg">Opgeslagen in de top 10.</p>}
+            {opslaan.status === 'klaar' && <p className="uitleg">Opgeslagen!</p>}
             {opslaan.status === 'fout' && (
               <p className="uitleg fout" role="alert">
                 {opslaan.melding}
