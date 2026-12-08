@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*
+!.env.example
+
+# Markdown (ontwerp, plan, DEPLOY.md, README.md) is alleen lokaal voor de docent
+*.md
