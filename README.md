@@ -72,7 +72,8 @@ Onder het invulveld zie je de uitvoer. Staat daar een fout? Lees die eerst voord
 ### 6. Starten (tabblad Dashboard)
 
 1. Ga terug naar het tabblad **Dashboard** en klik op **Enable Node.js**.
-2. Open je domein via **Application URL**. Onderaan moet een groen bolletje staan met **database verbonden**.
+2. Klik op **Restart App**, ook als de status al **Running** is.
+3. Open je domein via **Application URL**. Onderaan moet een groen bolletje staan met **database verbonden**.
 
 ## Een nieuwe versie deployen
 
