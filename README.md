@@ -25,35 +25,54 @@ Kies één van deze twee manieren:
 
 Upload nooit de mappen `node_modules` en `.next` of een `.env.local`-bestand.
 
-### 3. Node.js instellen
+### 3. Node.js instellen (tabblad Dashboard)
 
-Ga naar **Node.js** bij je domein en vul in:
+Ga naar **Node.js** bij je domein. Klik op het tabblad **Dashboard** op het potloodje achter elke instelling en vul in:
 
 | Instelling | Waarde |
 | --- | --- |
 | Node.js Version | 20.9 of hoger |
-| Application Root | `/httpdocs` |
 | Document Root | `/httpdocs/public` |
 | Application Mode | `production` |
-| Application Startup File | `server.js` |
+| Application Root | `/httpdocs` |
+| Application Startup File | `server.js` (let op: standaard staat hier `app.js`) |
 
-Voeg onder **Custom environment variables** deze vijf variabelen toe, met de gegevens uit stap 1:
+Start de app nog niet.
+
+### 4. Databasegegevens invullen (tabblad Environment)
+
+Ga naar het tabblad **Environment** en vul de gegevens uit stap 1 in.
+
+Bij **Environment variables** (klik op **Add one more** voor een extra regel):
 
 | Naam | Voorbeeld |
 | --- | --- |
 | `DB_HOST` | `localhost` |
 | `DB_PORT` | `3306` |
 | `DB_USER` | jouw databasegebruiker |
-| `DB_PASSWORD` | jouw wachtwoord |
 | `DB_NAME` | jouw databasenaam |
 
-### 4. Installeren, bouwen en starten
+Bij **Secrets**:
 
-1. Klik op **Enable Node.js** (als dat nog niet aan staat).
-2. Klik op **NPM install**.
-3. Klik op **Run script**, typ `build` en wacht tot het klaar is.
-4. Klik op **Restart App**.
-5. Open je domein. Onderaan moet een groen bolletje staan met **database verbonden**.
+| Naam | Voorbeeld |
+| --- | --- |
+| `DB_PASSWORD` | jouw wachtwoord |
+
+Een secret wordt versleuteld bewaard en is daarna voor niemand meer te zien. Daarom hoort een wachtwoord hier en niet bij de gewone variabelen. Klik op **Save**.
+
+### 5. Installeren en bouwen (tabblad Run Node.js commands)
+
+Ga naar het tabblad **Run Node.js commands**. Achter `npm` kies of typ je een commando en klik je op ▷:
+
+1. `install`: haalt alle onderdelen op die de app nodig heeft. Wacht tot dit klaar is.
+2. `run build`: maakt de snelle productieversie van de app. Wacht tot dit klaar is.
+
+Onder het invulveld zie je de uitvoer. Staat daar een fout? Lees die eerst voordat je verdergaat.
+
+### 6. Starten (tabblad Dashboard)
+
+1. Ga terug naar het tabblad **Dashboard** en klik op **Enable Node.js**.
+2. Open je domein via **Application URL**. Onderaan moet een groen bolletje staan met **database verbonden**.
 
 ## Een nieuwe versie deployen
 
@@ -61,23 +80,23 @@ Zo laat je zien dat een update echt live gaat:
 
 1. Verhoog `version` in `package.json`, bijvoorbeeld van `1.0.0` naar `1.1.0`.
 2. Zet de nieuwe code op de server (bij Git: **Pull updates**).
-3. **Run script** `build`.
-4. **Restart App**.
+3. Tabblad **Run Node.js commands**: voer `run build` uit.
+4. Tabblad **Dashboard**: herstart de app (**Restart App**).
 5. Ververs de pagina: de statusbalk toont de nieuwe versie.
 
-Heb je iets aan `package.json` toegevoegd, zoals een nieuwe dependency? Klik dan eerst ook op **NPM install**.
+Heb je een nieuwe dependency toegevoegd aan `package.json`? Voer dan vóór `run build` ook `install` uit.
 
 ## Problemen oplossen
 
 | Wat je ziet | Oorzaak |
 | --- | --- |
 | `database niet bereikbaar (ER_NO_SUCH_TABLE)` | `schema.sql` is niet geïmporteerd (stap 1). |
-| `database niet bereikbaar (ER_ACCESS_DENIED_ERROR)` | Gebruikersnaam of wachtwoord in de omgevingsvariabelen klopt niet. |
+| `database niet bereikbaar (ER_ACCESS_DENIED_ERROR)` | `DB_USER` of het secret `DB_PASSWORD` klopt niet. |
 | `database niet bereikbaar (ER_BAD_DB_ERROR)` | `DB_NAME` klopt niet. Let op het voorvoegsel dat Plesk toevoegt. |
 | `database niet bereikbaar (ER_DBACCESS_DENIED_ERROR)` | De gebruiker hoort niet bij deze database. Koppel hem in Plesk aan de database. |
 | `database niet bereikbaar (ECONNREFUSED)`, `ENOTFOUND` of `ETIMEDOUT` | `DB_HOST` of `DB_PORT` klopt niet, of de database draait niet. |
-| Foutpagina of de app start niet | De build is niet gedraaid, of de Node.js-versie is te oud. Kijk in de logs van het Node.js-scherm. |
-| Wijzigingen zijn niet zichtbaar | Na nieuwe code altijd opnieuw `build` en **Restart App**. |
+| Foutpagina of de app start niet | Controleer of **Application Startup File** op `server.js` staat (niet `app.js`), of `run build` gelukt is en of de Node.js-versie 20.9 of hoger is. Kijk ook bij **Logs** van je domein. |
+| Wijzigingen zijn niet zichtbaar | Na nieuwe code altijd opnieuw `run build` en daarna **Restart App**. |
 
 ## Top 10 leegmaken
 
