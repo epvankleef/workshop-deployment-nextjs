@@ -3,5 +3,6 @@ node_modules
 .env*
 !.env.example
 
-# Markdown (ontwerp, plan, DEPLOY.md, README.md) is alleen lokaal voor de docent
+# Markdown (ontwerp, plan) is alleen lokaal voor de docent; de README gaat wel mee
 *.md
+!README.md
